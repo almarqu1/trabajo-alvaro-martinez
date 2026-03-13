@@ -1,0 +1,17 @@
+.DS_Store
+.env
+.env.local
+.pytest_cache/
+.mypy_cache/
+__pycache__/
+*.pyc
+.venv/
+app_data/
+transcripts/
+storage/
+open-webui/
+pgvector-pg16/
+alloydbomni/
+rag_test.py
+multi_agent_workflow.py
+test.py

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ app_name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/styles.css') }}" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Spec Driven Development</p>
+          <h1>{{ app_name }}</h1>
+          <p class="hero-copy">
+            Organiza apuntes, pregunta con citas y practica un examen socratico
+            adaptativo para tu TFM.
+          </p>
+        </div>
+      </header>
+
+      <nav class="main-nav">
+        <a class="{% if active_nav == 'library' %}active{% endif %}" href="/library">Biblioteca</a>
+        <a class="{% if active_nav == 'study_map' %}active{% endif %}" href="/study-map">Mapa de estudio</a>
+        <a class="{% if active_nav == 'ask' %}active{% endif %}" href="/ask">Preguntar</a>
+        <a class="{% if active_nav == 'exam' %}active{% endif %}" href="/exam">Modo examen</a>
+      </nav>
+
+      <main class="content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </body>
+</html>
