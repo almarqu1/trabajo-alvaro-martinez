@@ -3,10 +3,57 @@
 {% block content %}
   <section class="panel">
     <h2>Modo examen</h2>
+    <form class="stack-form" action="/exam/start" method="post">
+      <label class="field">
+        <span>Tema del examen</span>
+        <input type="text" name="topic" placeholder="Ejemplo: fundamentos teoricos del TFM" />
+      </label>
+      <button type="submit">Iniciar sesion</button>
+    </form>
+
+    {% if message %}
+      <p class="meta-line">{{ message }}</p>
+    {% endif %}
+
     {% if session %}
-      <p>Tema actual: <strong>{{ session.topic }}</strong></p>
-      <p>Ultima accion: <span class="pill">{{ session.next_action }}</span></p>
-      <p>Historial registrado: {{ history|length }} interacciones.</p>
+      <div class="answer-card">
+        <p>Tema actual: <strong>{{ session.topic }}</strong></p>
+        <p>Ultima accion: <span class="pill">{{ session.next_action }}</span></p>
+        <p>Ultima puntuacion: <strong>{{ session.last_score }}/10</strong></p>
+        <p>{{ session.last_feedback }}</p>
+        <h3>Pregunta actual</h3>
+        <p>{{ session.current_question }}</p>
+      </div>
+
+      <form class="stack-form" action="/exam/{{ session.id }}/answer" method="post">
+        <label class="field">
+          <span>Tu respuesta</span>
+          <textarea name="user_answer" rows="6" required></textarea>
+        </label>
+        <button type="submit">Evaluar respuesta</button>
+      </form>
+
+      {% if history %}
+        <div class="section-spacer">
+          <h3>Historial de la sesion</h3>
+        </div>
+        <div class="citations-grid">
+          {% for turn in history|reverse %}
+            <article class="citation-card">
+              <p class="meta-line">Score {{ turn.score }} · siguiente accion {{ turn.next_action }}</p>
+              <h3>Pregunta</h3>
+              <p>{{ turn.question }}</p>
+              <h3>Tu respuesta</h3>
+              <p>{{ turn.user_answer }}</p>
+              <h3>Feedback</h3>
+              <p>{{ turn.feedback }}</p>
+              {% if turn.weak_topics %}
+                <p class="meta-line">Temas debiles: {{ turn.weak_topics | join(', ') }}</p>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+      {% endif %}
     {% else %}
       <p>Aqui vivira la sesion socratica adaptativa con historial y temas debiles.</p>
       <div class="empty-state">

@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.db import engine, get_db
 from app.models import Base, DocumentRecord, DocumentStatus, ExamSessionRecord, StudyMapRecord
+from app.services.exam import ExamService
 from app.services.qa import QAService
 from app.services.rag import RAGService
 from app.services.study_map import StudyMapService
@@ -177,15 +178,66 @@ async def answer_question(
 
 
 @app.get("/exam")
-async def exam(request: Request, db: Session = Depends(get_db)):
-    latest_session = db.scalars(
-        select(ExamSessionRecord).order_by(ExamSessionRecord.updated_at.desc())
-    ).first()
+async def exam(request: Request, session_id: str | None = None, db: Session = Depends(get_db)):
+    if session_id:
+        latest_session = db.get(ExamSessionRecord, session_id)
+    else:
+        latest_session = db.scalars(
+            select(ExamSessionRecord).order_by(ExamSessionRecord.updated_at.desc())
+        ).first()
     context = render_page(request, "exam")
     context.update(
         {
             "session": latest_session,
             "history": latest_session.history if latest_session else [],
+            "message": "",
         }
     )
+    return templates.TemplateResponse("exam.html", context)
+
+
+@app.post("/exam/start")
+async def start_exam(
+    request: Request,
+    topic: str = Form("Repaso general"),
+    db: Session = Depends(get_db),
+):
+    service = ExamService(settings)
+    session = None
+    history: list[dict[str, object]] = []
+    message = ""
+    try:
+        session = service.start_session(db, topic)
+        history = session.history
+        message = "Sesion iniciada correctamente."
+    except Exception as exc:  # pragma: no cover - depende del proveedor externo
+        message = str(exc)
+
+    context = render_page(request, "exam")
+    context.update({"session": session, "history": history, "message": message})
+    return templates.TemplateResponse("exam.html", context)
+
+
+@app.post("/exam/{session_id}/answer")
+async def answer_exam(
+    request: Request,
+    session_id: str,
+    user_answer: str = Form(...),
+    db: Session = Depends(get_db),
+):
+    service = ExamService(settings)
+    session = None
+    history: list[dict[str, object]] = []
+    message = ""
+    try:
+        session = service.answer_session(db, session_id, user_answer)
+        history = session.history
+        message = "Respuesta evaluada. Ya tienes la siguiente pregunta."
+    except Exception as exc:  # pragma: no cover - depende del proveedor externo
+        session = db.get(ExamSessionRecord, session_id)
+        history = session.history if session else []
+        message = str(exc)
+
+    context = render_page(request, "exam")
+    context.update({"session": session, "history": history, "message": message})
     return templates.TemplateResponse("exam.html", context)
