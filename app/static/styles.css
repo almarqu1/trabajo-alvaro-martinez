@@ -182,6 +182,29 @@ button {
   padding-left: 18px;
 }
 
+.outline-list {
+  display: grid;
+  gap: 14px;
+  margin: 22px 0 0;
+  padding-left: 20px;
+}
+
+.outline-card {
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: rgba(255, 250, 241, 0.92);
+}
+
+.meta-line {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.section-spacer {
+  margin-top: 18px;
+}
+
 @media (max-width: 720px) {
   .page-shell {
     width: min(100% - 20px, 1100px);

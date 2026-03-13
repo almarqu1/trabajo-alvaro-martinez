@@ -1,10 +1,39 @@
 {% extends "base.html" %}
 
+{% macro render_nodes(nodes) -%}
+  <ul class="outline-list">
+    {% for node in nodes %}
+      <li>
+        <div class="outline-card">
+          <h3>{{ node.title }}</h3>
+          <p>{{ node.summary }}</p>
+          {% if node.source_refs %}
+            <p class="meta-line">Fuentes: {{ node.source_refs | join(', ') }}</p>
+          {% endif %}
+        </div>
+        {% if node.children %}
+          {{ render_nodes(node.children) }}
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{%- endmacro %}
+
 {% block content %}
   <section class="panel">
     <h2>Mapa de estudio</h2>
+    <form action="/study-map/generate" method="post">
+      <button type="submit">Generar mapa</button>
+    </form>
+    {% if message %}
+      <p class="meta-line">{{ message }}</p>
+    {% endif %}
     {% if study_map %}
-      <p>{{ study_map.summary }}</p>
+      <div class="section-spacer">
+        <h3>{{ study_map.title }}</h3>
+        <p>{{ study_map.summary }}</p>
+      </div>
+      {{ render_nodes(study_map.outline_json) }}
     {% else %}
       <p>Esta vista mostrara el temario jerarquico generado a partir del corpus.</p>
       <div class="empty-state">

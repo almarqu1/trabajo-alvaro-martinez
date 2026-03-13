@@ -14,6 +14,7 @@ from app.config import get_settings
 from app.db import engine, get_db
 from app.models import Base, DocumentRecord, DocumentStatus, ExamSessionRecord, StudyMapRecord
 from app.services.rag import RAGService
+from app.services.study_map import StudyMapService
 
 settings = get_settings()
 
@@ -125,7 +126,24 @@ async def upload_documents(
 async def study_map(request: Request, db: Session = Depends(get_db)):
     latest_map = db.scalars(select(StudyMapRecord).order_by(StudyMapRecord.created_at.desc())).first()
     context = render_page(request, "study_map")
-    context.update({"study_map": latest_map})
+    context.update({"study_map": latest_map, "message": ""})
+    return templates.TemplateResponse("study_map.html", context)
+
+
+@app.post("/study-map/generate")
+async def generate_study_map(request: Request, db: Session = Depends(get_db)):
+    service = StudyMapService(settings)
+    latest_map = None
+    message = ""
+    try:
+        latest_map = service.generate(db)
+        message = "Mapa de estudio generado correctamente."
+    except Exception as exc:  # pragma: no cover - depende del proveedor externo
+        message = str(exc)
+        latest_map = db.scalars(select(StudyMapRecord).order_by(StudyMapRecord.created_at.desc())).first()
+
+    context = render_page(request, "study_map")
+    context.update({"study_map": latest_map, "message": message})
     return templates.TemplateResponse("study_map.html", context)
 
 
