@@ -3,10 +3,16 @@
 {% block content %}
   <section class="panel">
     <h2>Modo examen</h2>
-    <p>Aqui vivira la sesion socratica adaptativa con historial y temas debiles.</p>
-    <div class="empty-state">
-      <strong>No hay sesion activa.</strong>
-      <span>La siguiente iteracion anadira el arranque de sesion y la evaluacion de respuestas.</span>
-    </div>
+    {% if session %}
+      <p>Tema actual: <strong>{{ session.topic }}</strong></p>
+      <p>Ultima accion: <span class="pill">{{ session.next_action }}</span></p>
+      <p>Historial registrado: {{ history|length }} interacciones.</p>
+    {% else %}
+      <p>Aqui vivira la sesion socratica adaptativa con historial y temas debiles.</p>
+      <div class="empty-state">
+        <strong>No hay sesion activa.</strong>
+        <span>La siguiente iteracion anadira el arranque de sesion y la evaluacion de respuestas.</span>
+      </div>
+    {% endif %}
   </section>
 {% endblock %}

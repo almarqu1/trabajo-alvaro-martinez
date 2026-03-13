@@ -3,10 +3,14 @@
 {% block content %}
   <section class="panel">
     <h2>Mapa de estudio</h2>
-    <p>Esta vista mostrara el temario jerarquico generado a partir del corpus.</p>
-    <div class="empty-state">
-      <strong>Aun no hay mapa de estudio.</strong>
-      <span>Se generara cuando la biblioteca y el proveedor IA esten conectados.</span>
-    </div>
+    {% if study_map %}
+      <p>{{ study_map.summary }}</p>
+    {% else %}
+      <p>Esta vista mostrara el temario jerarquico generado a partir del corpus.</p>
+      <div class="empty-state">
+        <strong>Aun no hay mapa de estudio.</strong>
+        <span>Se generara cuando la biblioteca y el proveedor IA esten conectados.</span>
+      </div>
+    {% endif %}
   </section>
 {% endblock %}

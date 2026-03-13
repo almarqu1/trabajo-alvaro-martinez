@@ -4,9 +4,32 @@
   <section class="panel">
     <h2>Biblioteca</h2>
     <p>{{ message }}</p>
-    <div class="empty-state">
-      <strong>Sin documentos indexados todavia.</strong>
-      <span>En la siguiente iteracion se activara el formulario de carga y el listado persistido.</span>
-    </div>
+    {% if documents %}
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Titulo</th>
+            <th>Tipo</th>
+            <th>Origen</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for document in documents %}
+            <tr>
+              <td>{{ document.title }}</td>
+              <td>{{ document.type }}</td>
+              <td>{{ document.source }}</td>
+              <td><span class="pill">{{ document.status.value }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="empty-state">
+        <strong>Sin documentos indexados todavia.</strong>
+        <span>En la siguiente iteracion se activara el formulario de carga y la indexacion del corpus.</span>
+      </div>
+    {% endif %}
   </section>
 {% endblock %}
