@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.db import engine, get_db
 from app.models import Base, DocumentRecord, DocumentStatus, ExamSessionRecord, StudyMapRecord
+from app.services.qa import QAService
 from app.services.rag import RAGService
 from app.services.study_map import StudyMapService
 
@@ -150,7 +151,28 @@ async def generate_study_map(request: Request, db: Session = Depends(get_db)):
 @app.get("/ask")
 async def ask(request: Request):
     context = render_page(request, "ask")
-    context.update({"answer": None, "citations": []})
+    context.update({"answer": None, "citations": [], "message": ""})
+    return templates.TemplateResponse("ask.html", context)
+
+
+@app.post("/ask")
+async def answer_question(
+    request: Request,
+    question: str = Form(...),
+    db: Session = Depends(get_db),
+):
+    service = QAService(settings)
+    answer = None
+    citations: list[dict[str, object]] = []
+    message = ""
+    try:
+        answer, citations = service.ask(db, question)
+        message = "Respuesta generada a partir del corpus indexado."
+    except Exception as exc:  # pragma: no cover - depende del proveedor externo
+        message = str(exc)
+
+    context = render_page(request, "ask")
+    context.update({"answer": answer, "citations": citations, "message": message, "question": question})
     return templates.TemplateResponse("ask.html", context)
 
 

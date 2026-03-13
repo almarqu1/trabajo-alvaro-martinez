@@ -45,6 +45,33 @@ class RAGService:
         )
         return combined_text
 
+    def retrieve(self, query: str) -> tuple[str, list[dict[str, object]]]:
+        vector_store = self._build_vector_store()
+        embed_model = build_embed_model(self.settings)
+        index = VectorStoreIndex.from_vector_store(vector_store=vector_store, embed_model=embed_model)
+        retriever = index.as_retriever(similarity_top_k=self.settings.similarity_top_k)
+        nodes = retriever.retrieve(query)
+
+        citations: list[dict[str, object]] = []
+        context_parts: list[str] = []
+        for node in nodes:
+            metadata = node.metadata or {}
+            excerpt = node.get_content()[:500].strip()
+            citations.append(
+                {
+                    "title": metadata.get("title") or metadata.get("file_name") or "Documento",
+                    "excerpt": excerpt,
+                    "locator": metadata.get("page_label")
+                    or metadata.get("section")
+                    or metadata.get("file_name")
+                    or "sin localizador",
+                    "score": round(float(node.score or 0), 4),
+                }
+            )
+            context_parts.append(excerpt)
+
+        return "\n\n".join(context_parts), citations
+
     def _build_vector_store(self) -> PGVectorStore:
         url = make_url(self.settings.database_url)
         if not isinstance(url, URL) or not str(url.drivername).startswith("postgresql"):

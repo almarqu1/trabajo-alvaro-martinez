@@ -3,10 +3,47 @@
 {% block content %}
   <section class="panel">
     <h2>Preguntar</h2>
-    <p>Esta pantalla reunira la pregunta, la respuesta sintetica y las citas trazables.</p>
-    <div class="empty-state">
-      <strong>Sin preguntas todavia.</strong>
-      <span>El motor de Q&A se conectara cuando la indexacion este disponible.</span>
-    </div>
+    <form class="stack-form" action="/ask" method="post">
+      <label class="field">
+        <span>Pregunta</span>
+        <input
+          type="text"
+          name="question"
+          value="{{ question or '' }}"
+          placeholder="Ejemplo: ¿Cual es la relacion entre mis transcripts y el TFM?"
+          required
+        />
+      </label>
+      <button type="submit">Preguntar al corpus</button>
+    </form>
+
+    {% if message %}
+      <p class="meta-line">{{ message }}</p>
+    {% endif %}
+
+    {% if answer %}
+      <div class="answer-card">
+        <h3>Respuesta</h3>
+        <p>{{ answer.answer }}</p>
+        {% if answer.suggested_topics %}
+          <p class="meta-line">Temas sugeridos: {{ answer.suggested_topics | join(', ') }}</p>
+        {% endif %}
+      </div>
+
+      <div class="citations-grid">
+        {% for citation in citations %}
+          <article class="citation-card">
+            <h3>{{ citation.title }}</h3>
+            <p>{{ citation.excerpt }}</p>
+            <p class="meta-line">Localizador: {{ citation.locator }} · score {{ citation.score }}</p>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <strong>Sin preguntas todavia.</strong>
+        <span>Cuando preguntes, la app mostrara una respuesta sintetica y las citas recuperadas.</span>
+      </div>
+    {% endif %}
   </section>
 {% endblock %}
