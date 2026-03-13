@@ -63,6 +63,8 @@ Estudiante de master o TFM que necesita:
 - La app debe poder ejecutarse localmente con Docker.
 - La app debe mostrar citas en las respuestas de `Q&A`.
 - La app debe persistir documentos y sesiones de examen.
+- La app debe mostrar estados vacios claros cuando no haya documentos o sesiones.
+- La app debe reflejar el estado de cada documento como `pending`, `indexed` o `failed`.
 
 ## Requisitos no funcionales
 

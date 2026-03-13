@@ -107,6 +107,8 @@ Responsable de:
 - Persistencia de metadatos propia y vectores en PGVector.
 - Capa de proveedor LLM para permitir arquitectura hibrida.
 - `v1.0` sin colas ni tareas background complejas.
+- Extraccion de texto y indexacion en la misma peticion para simplificar la demo.
+- Historial de examen persistido como JSON para evitar una modelizacion excesiva en `v1.0`.
 
 ## Evolucion futura
 
