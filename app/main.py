@@ -1,8 +1,9 @@
+import uuid
 from collections.abc import Iterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -11,7 +12,8 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.db import engine, get_db
-from app.models import Base, DocumentRecord, ExamSessionRecord, StudyMapRecord
+from app.models import Base, DocumentRecord, DocumentStatus, ExamSessionRecord, StudyMapRecord
+from app.services.rag import RAGService
 
 settings = get_settings()
 
@@ -36,6 +38,27 @@ def render_page(request: Request, section: str) -> dict:
     }
 
 
+def list_documents(db: Session) -> list[DocumentRecord]:
+    return db.scalars(select(DocumentRecord).order_by(DocumentRecord.created_at.desc())).all()
+
+
+def render_library(
+    request: Request,
+    db: Session,
+    message: str = "",
+    errors: list[str] | None = None,
+):
+    context = render_page(request, "library")
+    context.update(
+        {
+            "documents": list_documents(db),
+            "message": message or "Sube documentos para empezar a construir tu corpus de estudio.",
+            "errors": errors or [],
+        }
+    )
+    return templates.TemplateResponse("library.html", context)
+
+
 @app.get("/")
 async def root() -> RedirectResponse:
     return RedirectResponse(url="/library", status_code=303)
@@ -43,15 +66,59 @@ async def root() -> RedirectResponse:
 
 @app.get("/library")
 async def library(request: Request, db: Session = Depends(get_db)):
-    documents = db.scalars(select(DocumentRecord).order_by(DocumentRecord.created_at.desc())).all()
-    context = render_page(request, "library")
-    context.update(
-        {
-            "documents": documents,
-            "message": "Persistencia conectada. La siguiente iteracion activara la carga y la indexacion.",
-        }
+    return render_library(
+        request,
+        db,
+        message="Persistencia e ingesta disponibles. Los documentos se indexaran al subirlos.",
     )
-    return templates.TemplateResponse("library.html", context)
+
+
+@app.post("/library/upload")
+async def upload_documents(
+    request: Request,
+    files: list[UploadFile] = File(...),
+    source: str = Form("manual"),
+    db: Session = Depends(get_db),
+):
+    service = RAGService(settings)
+    errors: list[str] = []
+    indexed = 0
+
+    for upload in files:
+        original_name = Path(upload.filename or "documento.txt").name
+        suffix = Path(original_name).suffix.lower()
+        if suffix not in {".pdf", ".txt", ".md"}:
+            errors.append(f"{original_name}: formato no soportado.")
+            continue
+
+        document_id = str(uuid.uuid4())
+        stored_path = settings.uploads_dir / f"{document_id}{suffix}"
+        stored_path.write_bytes(await upload.read())
+
+        record = DocumentRecord(
+            id=document_id,
+            title=Path(original_name).stem,
+            type=suffix.removeprefix("."),
+            source=source,
+            status=DocumentStatus.pending,
+            file_path=str(stored_path),
+        )
+        db.add(record)
+        db.flush()
+
+        try:
+            record.content_text = service.ingest_document(record)
+            record.status = DocumentStatus.indexed
+            indexed += 1
+        except Exception as exc:  # pragma: no cover - depende del proveedor externo
+            record.status = DocumentStatus.failed
+            record.error_message = str(exc)
+            errors.append(f"{original_name}: {exc}")
+
+        db.commit()
+
+    message = f"Se procesaron {len(files)} archivo(s). Indexados correctamente: {indexed}."
+    return render_library(request, db, message=message, errors=errors)
 
 
 @app.get("/study-map")
