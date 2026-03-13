@@ -10,23 +10,54 @@ Aplicacion web para estudiar un `TFM` y contenidos de clase a partir de document
 ## Estructura de ramas
 
 - `main`: solo documentacion y especificaciones en `docs/`
-- `v1.0`: primera implementacion funcional con codigo, Docker y pruebas
+- `codex/v1.0`: primera implementacion funcional con codigo, Docker y pruebas
 
 ## Flujo de entrega
 
 1. En `main` se define el producto, la arquitectura y los criterios de evaluacion.
 2. En `v1.0` se implementa la aplicacion iterando a partir de esas especificaciones.
 
+## Caracteristicas de v1.0
+
+- Biblioteca con subida de `PDF`, `TXT` y `MD`
+- Indexacion en `PGVector`
+- Mapa de estudio jerarquico generado desde el corpus
+- Preguntas con citas recuperadas del vector store
+- Examen socratico adaptativo con historial
+
 ## Build y run
 
-La rama `main` no contiene implementacion.
+La rama `main` no contiene implementacion. La app funcional vive en `codex/v1.0`.
 
-Para ejecutar la aplicacion:
+### Opcion recomendada con Docker
 
-1. Cambiar a la rama `v1.0`
-2. Configurar variables de entorno a partir de `.env.example`
+1. Copiar `.env.example` a `.env`
+2. Configurar una de estas opciones:
+   - `OPENAI_API_KEY` para la ruta propietaria recomendada
+   - `OLLAMA_BASE_URL` y modelos Ollama para la ruta local
 3. Lanzar `docker compose up --build`
 4. Abrir `http://localhost:8000`
+
+### Opcion local sin Docker
+
+1. Crear un entorno virtual con Python 3.12 o superior
+2. Instalar dependencias con `pip install -r requirements.txt`
+3. Configurar `.env`
+4. Asegurarse de tener PostgreSQL con `pgvector`
+5. Ejecutar `uvicorn app.main:app --reload`
+
+## Variables de entorno importantes
+
+- `DATABASE_URL`: conexion a PostgreSQL
+- `OPENAI_API_KEY`: activa el proveedor propietario por defecto
+- `OLLAMA_BASE_URL`: activa el proveedor local cuando no se usa OpenAI
+- `EMBED_DIM`: dimension del embedding usado por el vector store
+
+## Notas de demo
+
+- Si se usa OpenAI, la configuracion por defecto esta pensada para una demo rapida.
+- Si se usa Ollama, hay que revisar que `OLLAMA_EMBED_MODEL` y `EMBED_DIM` coincidan.
+- Los transcripts de clase de este workspace no se versionan; se suben manualmente desde la interfaz.
 
 ## Objetivo academico
 
