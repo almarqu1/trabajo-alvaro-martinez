@@ -141,8 +141,12 @@ async def generate_study_map(request: Request, db: Session = Depends(get_db)):
         latest_map = service.generate(db)
         message = "Mapa de estudio generado correctamente."
     except Exception as exc:  # pragma: no cover - depende del proveedor externo
+        db.rollback()
         message = str(exc)
-        latest_map = db.scalars(select(StudyMapRecord).order_by(StudyMapRecord.created_at.desc())).first()
+        try:
+            latest_map = db.scalars(select(StudyMapRecord).order_by(StudyMapRecord.created_at.desc())).first()
+        except Exception:
+            latest_map = None
 
     context = render_page(request, "study_map")
     context.update({"study_map": latest_map, "message": message})
@@ -211,6 +215,7 @@ async def start_exam(
         history = session.history
         message = "Sesion iniciada correctamente."
     except Exception as exc:  # pragma: no cover - depende del proveedor externo
+        db.rollback()
         message = str(exc)
 
     context = render_page(request, "exam")
@@ -234,8 +239,13 @@ async def answer_exam(
         history = session.history
         message = "Respuesta evaluada. Ya tienes la siguiente pregunta."
     except Exception as exc:  # pragma: no cover - depende del proveedor externo
-        session = db.get(ExamSessionRecord, session_id)
-        history = session.history if session else []
+        db.rollback()
+        try:
+            session = db.get(ExamSessionRecord, session_id)
+            history = session.history if session else []
+        except Exception:
+            session = None
+            history = []
         message = str(exc)
 
     context = render_page(request, "exam")

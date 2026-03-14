@@ -17,9 +17,9 @@ class Settings(BaseSettings):
     openai_model: str = "gpt-4o-mini"
     openai_embed_model: str = "text-embedding-3-small"
     ollama_base_url: str = "http://localhost:11434"
-    ollama_model: str = "qwen2.5:3b"
-    ollama_embed_model: str = "nomic-embed-text"
-    embed_dim: int = 1536
+    ollama_model: str = "qwen2.5:0.5b"
+    ollama_embed_model: str = "qwen3-embedding:0.6b"
+    embed_dim: int = 1024
     max_context_chars: int = 16000
     similarity_top_k: int = 4
 

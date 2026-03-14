@@ -56,7 +56,7 @@ La rama `main` no contiene implementacion. La app funcional vive en `codex/v1.0`
 ## Notas de demo
 
 - Si se usa OpenAI, la configuracion por defecto esta pensada para una demo rapida.
-- Si se usa Ollama, hay que revisar que `OLLAMA_EMBED_MODEL` y `EMBED_DIM` coincidan.
+- Si se usa Ollama, la configuracion de ejemplo usa `qwen2.5:0.5b` para generacion y `qwen3-embedding:0.6b` para embeddings con `EMBED_DIM=1024`.
 - Los transcripts de clase de este workspace no se versionan; se suben manualmente desde la interfaz.
 
 ## Objetivo academico
