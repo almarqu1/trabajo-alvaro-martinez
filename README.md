@@ -40,11 +40,15 @@ La rama `main` no contiene implementacion. La app funcional vive en `codex/v1.0`
 
 ### Opcion local sin Docker
 
-1. Crear un entorno virtual con Python 3.12 o superior
-2. Instalar dependencias con `pip install -r requirements.txt`
-3. Configurar `.env`
-4. Asegurarse de tener PostgreSQL con `pgvector`
-5. Ejecutar `uvicorn app.main:app --reload`
+1. Si ya existe `.venv` y fue creada con otra version de Python, recrearla
+2. Crear un entorno virtual con `python3.12 -m venv .venv`
+3. Activarlo con `source .venv/bin/activate`
+4. Verificar que `python --version` devuelve `3.12.x`
+5. Instalar dependencias con `python -m pip install --upgrade pip` y `python -m pip install -r requirements.txt`
+6. Configurar `.env`
+7. Levantar PostgreSQL con `docker compose up -d db`
+8. Asegurarse de que `ollama serve` este corriendo si se usa el backend local
+9. Ejecutar `uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload`
 
 ## Variables de entorno importantes
 
